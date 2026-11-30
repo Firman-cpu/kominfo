@@ -1,0 +1,4 @@
+- fitur Simpan Info login belum Berfungsi Benar,
+- ada beberapa bug tampilan di bagian penilaian,
+- renponsive landing page
+- administrator gateaway tercampur [Sudah Terselesaikan]

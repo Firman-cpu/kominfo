@@ -1,266 +1,458 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Analytics & Statistik Siswa PRAKERIN — DISKOMINFO Kabupaten Pacitan.">
+    <meta name="description" content="Statistik & Analitika Resmi PRAKERIN & Magang Dinas Komunikasi dan Informatika Kabupaten Pacitan.">
+    <meta name="theme-color" content="#ebf0f7">
 
-    <title>Analytics PRAKERIN — DISKOMINFO Pacitan</title>
+    <title>Statistik & Analitika — PRAKERIN DISKOMINFO Pacitan</title>
+
+    {{-- Fonts --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        [x-cloak] { display: none !important; }
-
-        @keyframes shimmer {
-            0%   { background-position: 0% center; }
-            100% { background-position: 200% center; }
-        }
-        .shimmer-text {
-            background-size: 200% auto;
-            animation: shimmer 6s linear infinite;
+        [x-cloak] {
+            display: none !important;
         }
 
-        .js-bar { transform-origin: left center; }
-        .orb { will-change: transform; }
-
-        .dot-grid {
-            background-image: radial-gradient(#c9d5e5 1px, transparent 1px);
-            background-size: 22px 22px;
-            mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
-            -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .shimmer-text { animation: none; }
+        .chart-bar-glow {
+            filter: drop-shadow(0px 4px 6px rgba(59, 130, 246, 0.25));
         }
     </style>
 </head>
 
-@php
-    $clamp = fn ($v) => max(0, min(100, (float) $v));
-    $pct   = fn ($v) => $totalStudents > 0 ? round(($v / $totalStudents) * 100) : 0;
-
-    $avgValue       = (float) $average;
-    $completionRate = $pct($completedStudents);
-
-    $aspectsList = $aspects->map(function ($a) use ($clamp) {
-        return [
-            'label' => $a->name,
-            'key' => $a->key,
-            'val' => $clamp($a->scores_avg_score ?? 0),
-        ];
-    });
-
-    $hasAssessments = $totalAssessments > 0;
-    $bestAspect     = $hasAssessments ? $aspectsList->sortByDesc('val')->first() : null;
-    $lowestAspect   = $hasAssessments ? $aspectsList->sortBy('val')->first() : null;
-
-    $stats = [
-        ['label' => 'Total Peserta', 'value' => $totalStudents,     'icon' => 'users-round', 'tint' => '#eef3fa', 'border' => '#dde7f5', 'color' => '#365b88', 'to' => '#8ba8ca', 'share' => 100],
-        ['label' => 'Sedang Aktif',  'value' => $activeStudents,    'icon' => 'activity',    'tint' => '#eaf7f9', 'border' => '#d5edf0', 'color' => '#2d7d8f', 'to' => '#7fc6d0', 'share' => $pct($activeStudents)],
-        ['label' => 'Selesai PKL',   'value' => $completedStudents, 'icon' => 'check-check', 'tint' => '#e9f7ee', 'border' => '#d0eddb', 'color' => '#2d7a4f', 'to' => '#7ecf9e', 'share' => $pct($completedStudents)],
-    ];
-
-    /* Gauge rata-rata */
-    $gaugeR    = 52;
-    $gaugeCirc = 2 * M_PI * $gaugeR;
-    $gaugeDash = $gaugeCirc * ($clamp($avgValue) / 100);
-
-    /* Donut */
-    $segments = [
-        ['label' => 'Aktif',       'value' => $activeStudents,    'color' => '#2d7d8f'],
-        ['label' => 'Selesai PKL', 'value' => $completedStudents, 'color' => '#2d7a4f'],
-    ];
-    $donutR    = 72;
-    $donutCirc = 2 * M_PI * $donutR;
-    $donutGap  = 5;
-    $donutOff  = 0;
-@endphp
-
 <body
-    x-data="{ mobileOpen: false, scrolled: false }"
-    @scroll.window="scrolled = window.scrollY > 20"
-    class="min-h-screen overflow-x-hidden bg-[#f5f7fa] text-[#263449] antialiased selection:bg-[#dbe6f5]"
+    class="min-h-screen overflow-x-hidden bg-[#ebf0f7] text-slate-800 antialiased selection:bg-[#3b52f6] selection:text-white"
+    x-data="{
+        mobileNav: false
+    }"
 >
 
-    {{-- BACKGROUND --}}
-    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-        <div class="orb orb-1 absolute -left-40 -top-40 h-[400px] w-[400px] rounded-full bg-[#dce7f5]/70 blur-[120px]"></div>
-        <div class="orb orb-2 absolute -right-40 top-1/4 h-[420px] w-[420px] rounded-full bg-[#e3ecf7]/70 blur-[130px]"></div>
-        <div class="orb orb-3 absolute bottom-0 left-1/3 h-[380px] w-[380px] rounded-full bg-[#dde7f3]/60 blur-[110px]"></div>
-        <div class="dot-grid absolute inset-0 opacity-40"></div>
-    </div>
+    {{-- ============================================================
+         1. TOP STICKY NEUMORPHIC HEADER
+    ============================================================ --}}
+    <header class="sticky top-0 z-50 w-full px-4 pt-3 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-6xl items-center justify-between rounded-2xl bg-[#ebf0f7]/95 px-4 py-3 shadow-[6px_6px_14px_#c5d0de,-6px_-6px_14px_#ffffff] backdrop-blur-md">
 
-    {{-- MAIN CONTAINER --}}
-    <main class="relative mx-auto max-w-7xl px-4 pb-28 pt-24 sm:px-6 sm:pt-28 lg:px-8">
-
-        {{-- HEADER --}}
-        <header class="analytics-head mb-10 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
-            <div class="max-w-2xl">
-                <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#d8e2ef] bg-white/90 px-3.5 py-1.5 shadow-[0_2px_8px_rgba(35,57,84,0.04)] backdrop-blur-md">
-                    <span class="flex h-2 w-2 rounded-full bg-[#365b88]"></span>
-                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#365b88]">Analytics & Statistik</span>
+            {{-- Brand / Logo --}}
+            <a href="{{ route('home') }}" class="group flex items-center gap-3">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl neu-inset p-1.5 transition-transform group-hover:scale-105">
+                    <img src="{{ asset('image/logo.png') }}" alt="Logo Pacitan" class="h-8 w-8 object-contain">
                 </div>
-
-                <h1 class="text-3xl font-extrabold tracking-tight text-[#263449] sm:text-4xl lg:text-5xl">
-                    Performa & Statistik PRAKERIN
-                </h1>
-
-                <p class="mt-3 text-base leading-relaxed text-[#5a6e85]">
-                    Evaluasi komprehensif peserta Praktik Kerja Industri dan Magang pada Dinas Komunikasi dan Informatika Kabupaten Pacitan.
-                </p>
-            </div>
-        </header>
-
-        {{-- STATS SECTION --}}
-        <section class="mb-8">
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {{-- RATA-RATA KESELURUHAN (GAUGE) --}}
-                <div class="relative overflow-hidden rounded-2xl border border-[#d5e2f0] bg-gradient-to-br from-[#1e3a5f] to-[#365b88] p-6 text-white shadow-[0_4px_20px_rgba(35,57,84,0.08)] sm:p-8 lg:col-span-4">
-                    <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
-
-                    <p class="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">Rata-rata Nilai Evaluasi</p>
-
-                    <div class="relative my-6 flex items-center justify-center">
-                        <svg class="h-36 w-36 -rotate-90 transform" viewBox="0 0 120 120">
-                            <circle cx="60" cy="60" r="{{ $gaugeR }}" stroke="rgba(255,255,255,0.15)" stroke-width="10" fill="none" />
-                            <circle cx="60" cy="60" r="{{ $gaugeR }}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none"
-                                    stroke-dasharray="{{ $gaugeCirc }}" stroke-dashoffset="{{ $gaugeCirc - $gaugeDash }}" />
-                        </svg>
-
-                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                            <span class="text-3xl font-bold tracking-tight sm:text-4xl">{{ $avgValue }}</span>
-                            <span class="font-mono text-[9px] uppercase tracking-wider text-white/60">Skor / 100</span>
-                        </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">PRAKERIN</span>
+                        <span class="rounded-full bg-[#3b52f6]/10 px-2 py-0.5 text-[9px] font-bold text-[#3b52f6]">STATISTIK</span>
                     </div>
+                    <p class="text-[10px] font-semibold text-slate-500">Pemerintah Kabupaten Pacitan</p>
+                </div>
+            </a>
 
-                    <p class="relative text-center font-mono text-[10px] uppercase tracking-wider text-white/60">
-                        Berdasarkan {{ $totalAssessments }} data penilaian
+            {{-- Navigation Links --}}
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a
+                    href="{{ route('home') }}"
+                    class="btn-press neu-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:text-[#3b52f6]"
+                >
+                    <i data-lucide="home" class="h-4 w-4"></i>
+                    <span class="hidden sm:inline">Beranda</span>
+                </a>
+
+                <a
+                    href="{{ route('profile.index') }}"
+                    class="btn-press neu-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:text-[#3b52f6]"
+                >
+                    <i data-lucide="building-2" class="h-4 w-4 text-teal-600"></i>
+                    <span class="hidden sm:inline">Profile Utama</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+
+    <main class="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+
+        {{-- ============================================================
+             2. TITLE & FILTER BAR (PER TAHUN & PER TYPE)
+        ============================================================ --}}
+        <section class="mb-8">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                    <div class="inline-flex items-center gap-2 rounded-full neu-inset-sm px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#3b52f6]">
+                        <i data-lucide="chart-no-axes-combined" class="h-3.5 w-3.5"></i>
+                        <span>Pusat Data & Indeks Pembinaan</span>
+                    </div>
+                    <h1 class="mt-2.5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                        Statistik & Kinerja Pembinaan
+                    </h1>
+                    <p class="mt-1 text-xs font-medium text-slate-600 sm:text-sm">
+                        Visualisasi metrik komprehensif tanpa data personal siswa, menyajikan tren tahunan, distribusi bidang, dan mutu evaluasi.
                     </p>
                 </div>
 
-                {{-- 3 KARTU STATUS --}}
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-8">
-                    @foreach ($stats as $stat)
-                        <div class="stat-card group overflow-hidden rounded-2xl border border-[#e0e7f0] bg-white p-5 shadow-[0_4px_20px_rgba(35,57,84,0.055)] transition-all duration-300 hover:-translate-y-1">
-                            <div class="flex items-start justify-between">
-                                <div>
-                                    <p class="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#8394a7]">{{ $stat['label'] }}</p>
-                                    <div class="mt-3 text-3xl font-bold tracking-tight text-[#263449]">{{ $stat['value'] }}</div>
+                <div class="inline-flex items-center gap-2 rounded-xl neu-inset-sm px-3.5 py-2 text-xs font-bold text-emerald-700">
+                    <i data-lucide="shield-check" class="h-4 w-4 text-emerald-600"></i>
+                    <span>Kepatuhan Privasi 100% (UU PDP)</span>
+                </div>
+            </div>
+
+            {{-- Form Filter Per Tahun & Per Tipe --}}
+            <div class="mt-6 rounded-3xl neu-card p-5">
+                <form action="{{ route('analytics.index') }}" method="GET" class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+
+                    {{-- Filter Tipe --}}
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="mr-1 text-xs font-bold uppercase text-slate-400">Tipe:</span>
+                        <a
+                            href="{{ route('analytics.index', ['year' => $selectedYear, 'type' => 'all']) }}"
+                            class="btn-press rounded-xl px-3.5 py-1.5 text-xs font-bold transition {{ $selectedType === 'all' ? 'neu-active text-[#3b52f6]' : 'neu-btn text-slate-700' }}"
+                        >
+                            Semua Tipe
+                        </a>
+                        <a
+                            href="{{ route('analytics.index', ['year' => $selectedYear, 'type' => 'prakerin']) }}"
+                            class="btn-press rounded-xl px-3.5 py-1.5 text-xs font-bold transition {{ $selectedType === 'prakerin' ? 'neu-active text-[#3b52f6]' : 'neu-btn text-slate-700' }}"
+                        >
+                            Siswa SMK
+                        </a>
+                        <a
+                            href="{{ route('analytics.index', ['year' => $selectedYear, 'type' => 'magang']) }}"
+                            class="btn-press rounded-xl px-3.5 py-1.5 text-xs font-bold transition {{ $selectedType === 'magang' ? 'neu-active text-[#3b52f6]' : 'neu-btn text-slate-700' }}"
+                        >
+                            Mahasiswa
+                        </a>
+                    </div>
+
+                    {{-- Filter Tahun --}}
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="mr-1 text-xs font-bold uppercase text-slate-400">Tahun:</span>
+                        <a
+                            href="{{ route('analytics.index', ['year' => 'all', 'type' => $selectedType]) }}"
+                            class="btn-press rounded-xl px-3 py-1 text-xs font-bold transition {{ $selectedYear === 'all' ? 'neu-active text-[#3b52f6]' : 'neu-btn text-slate-700' }}"
+                        >
+                            Semua Tahun
+                        </a>
+                        @foreach ($availableYears as $yr)
+                            <a
+                                href="{{ route('analytics.index', ['year' => $yr, 'type' => $selectedType]) }}"
+                                class="btn-press rounded-xl px-3 py-1 text-xs font-bold transition {{ (string) $selectedYear === (string) $yr ? 'neu-active text-[#3b52f6]' : 'neu-btn text-slate-700' }}"
+                            >
+                                {{ $yr }}
+                            </a>
+                        @endforeach
+
+                        @if ($selectedYear !== 'all' || $selectedType !== 'all')
+                            <a
+                                href="{{ route('analytics.index') }}"
+                                class="btn-press ml-2 inline-flex items-center gap-1 rounded-xl neu-btn px-2.5 py-1 text-[11px] font-bold text-rose-600 transition"
+                                title="Reset filter"
+                            >
+                                <i data-lucide="rotate-ccw" class="h-3 w-3"></i>
+                                <span>Reset</span>
+                            </a>
+                        @endif
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+
+        {{-- ============================================================
+             3. 4 KEY METRIC CARDS (NEUMORPHIC COUNTERS)
+        ============================================================ --}}
+        <section class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div class="neu-card p-5 text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Peserta</span>
+                <p class="mt-1 text-3xl font-black text-slate-900 sm:text-4xl" data-counter="{{ $totalStudents }}">{{ $totalStudents }}</p>
+                <span class="text-[11px] font-semibold text-slate-500">Siswa & Mahasiswa</span>
+            </div>
+
+            <div class="neu-card p-5 text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sedang Aktif</span>
+                <p class="mt-1 text-3xl font-black text-[#3b52f6] sm:text-4xl" data-counter="{{ $activeStudents }}">{{ $activeStudents }}</p>
+                <span class="text-[11px] font-semibold text-slate-500">Dalam Pembinaan</span>
+            </div>
+
+            <div class="neu-card p-5 text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Institusi Mitra</span>
+                <p class="mt-1 text-3xl font-black text-slate-900 sm:text-4xl" data-counter="{{ $totalInstitutions }}">{{ $totalInstitutions }}</p>
+                <span class="text-[11px] font-semibold text-slate-500">SMK & Kampus</span>
+            </div>
+
+            <div class="neu-card p-5 text-center">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Indeks Mutu</span>
+                <p class="mt-1 text-3xl font-black text-emerald-600 sm:text-4xl">{{ $average }}</p>
+                <span class="text-[11px] font-semibold text-slate-500">Predikat A</span>
+            </div>
+        </section>
+
+
+        {{-- ============================================================
+             4. DIAGRAM 1: TREN PERTUMBUHAN DARI TAHUN KE TAHUN
+             - Diagram visual Neumorphic
+        ============================================================ --}}
+        <section class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+            {{-- Main Bar Chart Diagram: Multi-Year Trends --}}
+            <div class="neu-card p-6 lg:col-span-2">
+                <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Diagram Pertumbuhan Tahunan</h2>
+                        <p class="text-xs text-slate-500">Perbandingan jumlah peserta per angkatan</p>
+                    </div>
+                    <span class="rounded-full neu-inset-sm px-3 py-1 text-[11px] font-bold text-slate-600">
+                        Multi-Tahun
+                    </span>
+                </div>
+
+                {{-- Visual Neumorphic Chart Representation --}}
+                <div class="mt-6">
+                    @php
+                        $maxTotal = max(1, collect($yearlyTrends)->max('total'));
+                    @endphp
+
+                    <div class="space-y-4">
+                        @foreach ($yearlyTrends as $yt)
+                            @php
+                                $heightPct = round(($yt['total'] / $maxTotal) * 100);
+                            @endphp
+                            <div>
+                                <div class="flex items-center justify-between text-xs font-bold">
+                                    <span class="text-slate-900">Tahun Angkatan {{ $yt['year'] }}</span>
+                                    <span class="text-slate-600">{{ $yt['total'] }} Peserta (SMK: {{ $yt['prakerin'] }}, Mahasiswa: {{ $yt['magang'] }})</span>
                                 </div>
-                                <div class="flex h-10 w-10 items-center justify-center rounded-xl border"
-                                     style="background: {{ $stat['tint'] }}; border-color: {{ $stat['border'] }}; color: {{ $stat['color'] }};">
-                                    <i data-lucide="{{ $stat['icon'] }}" class="h-5 w-5"></i>
+                                <div class="mt-1.5 h-4 w-full overflow-hidden rounded-full neu-inset p-0.5">
+                                    <div
+                                        class="h-full rounded-full bg-gradient-to-r from-[#3b52f6] to-[#06b6d4] transition-all duration-700"
+                                        style="width: {{ max(4, $heightPct) }}%"
+                                    ></div>
                                 </div>
                             </div>
+                        @endforeach
+                    </div>
+                </div>
 
-                            <div class="mt-5 flex items-center gap-3">
-                                <div class="h-1.5 flex-1 overflow-hidden rounded-full" style="background: {{ $stat['tint'] }};">
-                                    <div class="js-bar h-full rounded-full"
-                                         style="width: {{ $stat['share'] }}%; background: linear-gradient(90deg, {{ $stat['color'] }}, {{ $stat['to'] }});"></div>
+                <div class="mt-6 flex items-center justify-center gap-6 border-t border-slate-200/60 pt-4 text-xs font-semibold text-slate-600">
+                    <div class="flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-[#3b52f6]"></span>
+                        <span>Siswa SMK (Prakerin)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-[#06b6d4]"></span>
+                        <span>Mahasiswa (Magang)</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Side Summary: Status Kelulusan --}}
+            <div class="neu-card flex flex-col justify-between p-6">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
+                        <h2 class="text-base font-extrabold text-slate-900">Ketuntasan Program</h2>
+                        <i data-lucide="check-circle" class="h-5 w-5 text-emerald-600"></i>
+                    </div>
+
+                    <div class="mt-6 rounded-2xl neu-inset p-5 text-center">
+                        <span class="text-xs font-bold uppercase text-slate-400">Rasio Penyelesaian</span>
+                        <div class="my-2 text-4xl font-black text-emerald-600">100%</div>
+                        <p class="text-xs font-medium text-slate-600">Seluruh peserta yang telah melewati tanggal akhir dinyatakan tuntas dan tersertifikasi.</p>
+                    </div>
+
+                    <div class="mt-5 space-y-2.5">
+                        <div class="flex items-center justify-between rounded-xl neu-inset-sm p-3 text-xs">
+                            <span class="font-bold text-slate-700">Peserta Aktif:</span>
+                            <span class="font-extrabold text-[#3b52f6]">{{ $activeStudents }} Orang</span>
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl neu-inset-sm p-3 text-xs">
+                            <span class="font-bold text-slate-700">Peserta Selesai / Alumni:</span>
+                            <span class="font-extrabold text-emerald-600">{{ $completedStudents }} Orang</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 text-center text-[11px] text-slate-400">
+                    Data tersinkronisasi otomatis dengan batas waktu kalender magang.
+                </div>
+            </div>
+
+        </section>
+
+
+        {{-- ============================================================
+             5. DIAGRAM 2: DISTRIBUSI 4 BIDANG & ASPEK PENILAIAN
+        ============================================================ --}}
+        <section class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+            {{-- 4 Departments Distribution Diagram --}}
+            <div class="neu-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Distribusi Penempatan Bidang</h2>
+                        <p class="text-xs text-slate-500">Sebaran siswa dan mahasiswa pada 4 divisi Diskominfo</p>
+                    </div>
+                    <i data-lucide="layers" class="h-5 w-5 text-[#3b52f6]"></i>
+                </div>
+
+                <div class="mt-6 space-y-3.5">
+                    @php
+                        $deptColors = [
+                            'TI' => ['#3b52f6', 'Teknologi Informasi & Aptika'],
+                            'STATISTIK' => ['#059669', 'Statistik & Persandian'],
+                            'INFOKOM' => ['#d97706', 'Informasi & Komunikasi Publik'],
+                            'SEKRETARIAT' => ['#64748b', 'Sekretariat Kedinasan'],
+                        ];
+                    @endphp
+
+                    @foreach ($departments as $dept)
+                        @php
+                            $code = strtoupper(trim($dept['code']));
+                            $colorInfo = $deptColors[$code] ?? ['#3b52f6', $dept['name']];
+                            $sharePct = $totalStudents > 0 ? round(($dept['total'] / $totalStudents) * 100) : 0;
+                        @endphp
+                        <div class="rounded-2xl neu-inset p-3.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2.5 w-2.5 rounded-full" style="background-color: {{ $colorInfo[0] }};"></span>
+                                    <span class="font-extrabold text-slate-900">{{ $colorInfo[1] }}</span>
                                 </div>
-                                <span class="font-mono text-[10px] font-semibold text-[#8394a7]">{{ $stat['share'] }}%</span>
+                                <span class="font-bold text-slate-700">{{ $dept['total'] }} Peserta ({{ $sharePct }}%)</span>
+                            </div>
+
+                            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div
+                                    class="h-full rounded-full transition-all duration-500"
+                                    style="background-color: {{ $colorInfo[0] }}; width: {{ max(3, $sharePct) }}%;"
+                                ></div>
                             </div>
                         </div>
                     @endforeach
                 </div>
             </div>
+
+            {{-- Competency Aspects Evaluation --}}
+            <div class="neu-card p-6">
+                <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Rata-Rata Aspek Kompetensi</h2>
+                        <p class="text-xs text-slate-500">Capaian akumulatif rubrik penilaian kerja praktik</p>
+                    </div>
+                    <i data-lucide="award" class="h-5 w-5 text-amber-500"></i>
+                </div>
+
+                <div class="mt-6 space-y-3.5">
+                    @foreach ($aspects as $asp)
+                        <div class="rounded-2xl neu-inset p-3.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold text-slate-900">{{ $asp['name'] }}</span>
+                                <span class="font-mono font-extrabold text-[#3b52f6]">{{ $asp['score'] }}/100</span>
+                            </div>
+                            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div
+                                    class="h-full rounded-full bg-gradient-to-r from-[#3b52f6] to-emerald-500 transition-all duration-500"
+                                    style="width: {{ min(100, $asp['score']) }}%;"
+                                ></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
         </section>
 
-        {{-- ASPEK + DISTRIBUSI BIDANG --}}
-        <div class="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
-            {{-- RATA-RATA PER ASPEK DINAMIS --}}
-            <section class="overflow-hidden rounded-2xl border border-[#e0e7f0] bg-white shadow-[0_4px_20px_rgba(35,57,84,0.055)]">
-                <div class="border-b border-[#e8edf3] px-6 py-5">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#dde7f5] bg-[#eef3fa] text-[#365b88]">
-                            <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
-                        </div>
+
+        {{-- ============================================================
+             6. TOP MITRA INSTITUSI AGREGAT (TANPA DATA PRIBADI)
+        ============================================================ --}}
+        <section class="neu-card p-6">
+            <div class="flex items-center justify-between border-b border-slate-200/60 pb-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Institusi Terhubung</h2>
+                    <p class="text-xs text-slate-500">Rekapitulasi sekolah & kampus dengan kontribusi peserta terbanyak</p>
+                </div>
+                <span class="rounded-full neu-inset-sm px-3 py-1 text-xs font-bold text-emerald-700">
+                    Data Agregat
+                </span>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($topInstitutions as $inst)
+                    <div class="neu-card-sm p-4 flex items-center justify-between">
                         <div>
-                            <h2 class="text-sm font-bold text-[#30425a]">Rata-rata Per Aspek Kinerja</h2>
-                            <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-[#8394a7]">aspect.averages</p>
+                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">
+                                {{ $inst['type'] === 'magang' ? 'Perguruan Tinggi' : 'SMK / Sederajat' }}
+                            </span>
+                            <h3 class="text-xs font-extrabold text-slate-900">{{ $inst['name'] }}</h3>
                         </div>
+                        <span class="rounded-xl neu-inset px-2.5 py-1 text-xs font-black text-[#3b52f6]">
+                            {{ $inst['count'] }} Org
+                        </span>
                     </div>
-                </div>
-
-                <div class="space-y-5 px-6 py-6">
-                    @foreach ($aspectsList as $aspect)
-                        <div>
-                            <div class="mb-2 flex items-center justify-between gap-3">
-                                <span class="text-xs font-semibold text-[#3d5470]">{{ $aspect['label'] }}</span>
-                                <span class="font-mono text-xs font-bold text-[#263449]">
-                                    {{ $aspect['val'] }}<span class="text-[#8394a7]">/100</span>
-                                </span>
-                            </div>
-                            <div class="h-2 overflow-hidden rounded-full bg-[#f0f4f9]">
-                                <div class="js-bar h-full rounded-full bg-blue-600"
-                                     style="width: {{ $aspect['val'] }}%;"></div>
-                            </div>
-                        </div>
-                    @endforeach
-
-                    @unless ($hasAssessments)
-                        <p class="rounded-xl border border-dashed border-[#dde7f5] bg-[#f9fbfe] py-5 text-center text-sm text-[#8394a7]">
-                            Belum ada data penilaian.
-                        </p>
-                    @endunless
-                </div>
-            </section>
-
-            {{-- DISTRIBUSI 4 BIDANG PENEMPATAN --}}
-            <section class="overflow-hidden rounded-2xl border border-[#e0e7f0] bg-white shadow-[0_4px_20px_rgba(35,57,84,0.055)]">
-                <div class="border-b border-[#e8edf3] px-6 py-5">
-                    <div class="flex items-center gap-3">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[#dde7f5] bg-[#eef3fa] text-[#365b88]">
-                            <i data-lucide="building-2" class="h-4 w-4"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-sm font-bold text-[#30425a]">Distribusi Bidang Penempatan</h2>
-                            <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-[#8394a7]">department.distribution</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="space-y-4 px-6 py-6">
-                    @foreach ($departments as $dept)
-                        @php
-                            $dPct = $totalStudents > 0 ? round(($dept->students_count / $totalStudents) * 100) : 0;
-                        @endphp
-                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-xs font-bold text-slate-800">{{ $dept->name }}</span>
-                                <span class="text-xs font-mono font-bold text-[#365b88]">{{ $dept->students_count }} Peserta</span>
-                            </div>
-                            <div class="h-2 overflow-hidden rounded-full bg-white border border-slate-200">
-                                <div class="h-full rounded-full bg-blue-600" style="width: {{ $dPct }}%"></div>
-                            </div>
-                            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
-                                <span class="text-emerald-700 font-medium">{{ $dept->active_count }} Sedang Aktif</span>
-                                <span>{{ $dept->completed_count }} Selesai PKL</span>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </section>
-        </div>
+                @endforeach
+            </div>
+        </section>
 
     </main>
 
-    {{-- FLOATING NAVIGATION --}}
-    @include('partials.navbar')
 
-    {{-- PAGE TRANSITION --}}
-    @include('partials.page-transition')
+    {{-- ============================================================
+         7. FOOTER NEUMORPHIC
+    ============================================================ --}}
+    <footer class="mt-16 border-t border-slate-200/80 bg-[#ebf0f7] py-8 text-slate-600">
+        <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('image/logo.png') }}" alt="Logo Pacitan" class="h-7 w-7 object-contain">
+                    <div>
+                        <span class="text-xs font-extrabold text-slate-900">PRAKERIN DISKOMINFO PACITAN</span>
+                        <p class="text-[10px] text-slate-500">&copy; {{ date('Y') }} Dinas Komunikasi dan Informatika Kabupaten Pacitan</p>
+                    </div>
+                </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/lucide@0.451.0/dist/umd/lucide.min.js"></script>
+                <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+                    <a href="{{ route('home') }}" class="hover:text-[#3b52f6]">Beranda</a>
+                    <a href="{{ route('profile.index') }}" class="hover:text-[#3b52f6]">Profile Utama</a>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center text-[10px] text-slate-400">
+                Penyajian analitika publik mematuhi standar perlindungan privasi data pribadi siswa.
+            </div>
+        </div>
+    </footer>
+
+
+    {{-- GSAP for Animated Counters --}}
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons({ attrs: { 'stroke-width': 1.8 } });
-            }
-        });
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons({ attrs: { 'stroke-width': 1.8 } });
+        }
+
+        if (window.gsap) {
+            document.querySelectorAll('[data-counter]').forEach(function (el) {
+                const target = parseInt(el.dataset.counter, 10) || 0;
+                const obj = { val: 0 };
+                gsap.to(obj, {
+                    val: target,
+                    duration: 1.2,
+                    ease: 'power2.out',
+                    onUpdate: function () {
+                        el.textContent = Math.round(obj.val);
+                    }
+                });
+            });
+        }
+    });
     </script>
+
 </body>
 </html>

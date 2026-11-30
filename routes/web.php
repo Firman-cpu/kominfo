@@ -14,9 +14,9 @@ use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Admin\StudentPhotoController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PublicAnalyticsController;
+use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\PublicProfileController;
 use App\Http\Controllers\PublicStudentController;
-use App\Models\Student;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,16 +25,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    $totalStudents = Student::count();
-    $activeStudents = Student::where('status', 'active')->count();
-
-    return view('welcome', [
-        'totalStudents' => $totalStudents,
-        'activeStudents' => $activeStudents,
-    ]);
-})->name('home');
-
+Route::get('/', [PublicHomeController::class, 'index'])->name('home');
 Route::get('/students', [PublicStudentController::class, 'index'])->name('students.index');
 Route::get('/analytics', [PublicAnalyticsController::class, 'index'])->name('analytics.index');
 Route::get('/profile', [PublicProfileController::class, 'index'])->name('profile.index');

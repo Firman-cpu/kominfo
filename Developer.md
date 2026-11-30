@@ -208,7 +208,7 @@ Aturan data:
 - Setelah migrasi, admin melengkapi `institution` dan `department_id` untuk data lama
 
 5. Matriks Hak Akses
-   Fitur Administrator Operator Login ke dashboard masing-masing ✅ ✅ Lihat Dashboard, Siswa, Penilaian, Analytics ✅ ✅ Tambah / Ubah / Hapus data siswa & mahasiswa (+ foto) ✅ ✅ Tambah / Ubah / Hapus penilaian ✅ ✅ Kelola Aspek Penilaian ✅ ✅ Atur Kategori Performa (batas nilai) ✅ ✅ CRUD Akun Operator + reset password ✅ ❌ Lihat Log Aktivitas ✅ ❌ Export Excel ✅ ✅ Ganti password sendiri ✅ ✅
+   Fitur Administrator Operator Login ke dashboard masing-masing, Lihat Dashboard, Siswa, Penilaian, Analytics, Tambah / Ubah / Hapus data siswa & mahasiswa (+ foto), Tambah / Ubah / Hapus penilaian, Kelola Aspek Penilaian, Atur Kategori Performa (batas nilai), CRUD Akun Operator + reset password, Lihat Log Aktivitas, Export Excel, Ganti password sendiri,
    Akun administrator: tepat 2 (primary + backup), dibuat lewat artisan, tidak bisa dihapus lewat UI.
    Catatan: operator kini boleh mengubah aspek dan batas kategori, sehingga perubahan itu mempengaruhi nilai semua siswa. Karena itu setiap perubahan aspek, kategori, dan export wajib masuk Log Aktivitas (hanya dilihat administrator).
    Rute admin (ringkas):
@@ -229,21 +229,21 @@ Aturan data:
 
 ```
 
-6. Checklist Keamanan (wajib sebelum go-live)
+6. Checklist Keamanan
 
-- [ ] Login throttle 5/menit per username+IP, pesan error generik
-- [ ] Session regenerate saat login, invalidate saat logout, cookie `HttpOnly`, `SameSite=lax`, `Secure` bila HTTPS
+- [/] Login throttle 5/menit per username+IP, pesan error generik
+- [/] Session regenerate saat login, invalidate saat logout, cookie `HttpOnly`, `SameSite=lax`, `Secure` bila HTTPS
 - [ ] Password minimal 10 karakter untuk akun operator, hash bcrypt
-- [ ] Semua form pakai CSRF; semua input lewat Form Request; `$fillable` ketat
-- [ ] Role dicek di server (middleware + Gate), bukan hanya menyembunyikan menu
-- [ ] Upload foto: cek MIME asli, batas 2 MB, nama acak, disk private, tidak bisa dieksekusi
-- [ ] Foto hanya tampil lewat route terautentikasi
-- [ ] Security headers: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, CSP dasar
-- [ ] Query memakai Eloquent/parameter binding (tanpa raw string dari input)
-- [ ] Kolom export lewat whitelist, sel export aman dari formula injection
+- [/] Semua form pakai CSRF; semua input lewat Form Request; `$fillable` ketat
+- [/] Role dicek di server (middleware + Gate), bukan hanya menyembunyikan menu
+- [/] Upload foto: cek MIME asli, batas 2 MB, nama acak, disk private, tidak bisa dieksekusi
+- [/] Foto hanya tampil lewat route terautentikasi
+- [/] Security headers: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, CSP dasar
+- [/] Query memakai Eloquent/parameter binding (tanpa raw string dari input)
+- [/] Kolom export lewat whitelist, sel export aman dari formula injection
 - [ ] `APP_DEBUG=false`, `.env` tidak bisa diakses dari web, dokumen root = `public/`
-- [ ] Backup DB terjadwal; password akun default diganti
-- [ ] Halaman publik tidak membocorkan nama, NIS/NIM, foto, atau ID internal
+- [/] Backup DB terjadwal; password akun default diganti
+- [/] Halaman publik tidak terdapat nama, NIS/NIM, foto, atau ID internal
 
 7. Langkah Backend Setelah Kode Siap (urutan eksekusi)
 
@@ -275,7 +275,7 @@ composer run dev     # lokal
 
 ```
 
-Server produksi — tambahkan cron agar status otomatis jalan:
+Server produksi — ditambahkan cron agar status otomatis jalan:
 
 ```
 * * * * * cd /path/ke/kominfo-main && php artisan schedule:run >> /dev/null 2>&1

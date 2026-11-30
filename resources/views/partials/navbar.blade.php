@@ -9,13 +9,6 @@
             'color' => 'sky',
         ],
         [
-            'label' => 'Data',
-            'route' => 'students.index',
-            'match' => 'students.*',
-            'icon'  => 'users',
-            'color' => 'cyan',
-        ],
-        [
             'label' => 'Analytics',
             'route' => 'analytics.index',
             'match' => 'analytics.index',
